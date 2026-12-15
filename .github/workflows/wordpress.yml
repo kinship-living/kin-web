@@ -1,6 +1,7 @@
-# Written by kin-baas web/publish.sh; do not edit here. Uploads wordpress/friend-vouch/, the vouch form built for
-# kin-prod, into the friend-vouch/ folder of thehuxley.app's WordPress host over SFTP whenever it changes, then checks
-# that https://thehuxley.app/friend-vouch/ serves this upload with its .htaccess applied.
+# Written by kin-baas web/publish.sh; do not edit here. Uploads the folders in wordpress/ to thehuxley.app's WordPress
+# host over SFTP whenever they change: friend-vouch/, the vouch form built for kin-prod, and
+# .well-known/, the app-association files passkeys need. Then checks that
+# https://thehuxley.app serves this upload.
 #
 # Needs, in this repository's settings: the secrets WORDPRESS_SFTP_HOST (host, or host:port), WORDPRESS_SFTP_USER,
 # WORDPRESS_SFTP_PASSWORD and WORDPRESS_SFTP_KNOWN_HOSTS (`ssh-keyscan <host>`), and the variable WORDPRESS_SFTP_ROOT,
@@ -30,7 +31,7 @@ jobs:
       LFTP_PASSWORD: ${{ secrets.WORDPRESS_SFTP_PASSWORD }}
       SFTP_KNOWN_HOSTS: ${{ secrets.WORDPRESS_SFTP_KNOWN_HOSTS }}
       SFTP_ROOT: ${{ vars.WORDPRESS_SFTP_ROOT }}
-      SITE: https://thehuxley.app/friend-vouch/
+      SITE: https://thehuxley.app
     steps:
       - name: Check the settings
         run: |
@@ -40,8 +41,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-      # Into friend-vouch/ only, and nothing deleted: a page the CDN still holds keeps finding the files it names.
-      # The guard on wp-content stops an upload into anything but the WordPress folder.
+      # Into these two folders only, and nothing deleted: a page the CDN still holds keeps finding the files it names,
+      # and whatever the host keeps in .well-known stays. The guard on wp-content stops an upload into anything but the
+      # WordPress folder.
       - name: Upload
         run: |
           install -m 700 -d ~/.ssh
@@ -53,21 +55,37 @@ jobs:
           open --env-password -u "$SFTP_USER" "sftp://$SFTP_HOST"
           cls -d "$SFTP_ROOT/wp-content"
           mirror --reverse --no-perms --verbose wordpress/friend-vouch "$SFTP_ROOT/friend-vouch"
+          mirror --reverse --no-perms --verbose wordpress/.well-known "$SFTP_ROOT/.well-known"
           EOF
+      # Apple and Google refuse a redirected file, so no request follows one. The host's CDN keeps a page for a month, so
+      # an older copy fails here until the cache is flushed. The host is nginx and takes no header or type from us: it
+      # may not call Apple's file JSON, since the name has no extension, so that is a warning and Apple's own copy decides.
       - name: Check what thehuxley.app serves
         run: |
-          fail() { echo "::error::$1"; exit 1; }
-          curl -sS -D headers.txt -o served.html "$SITE" || fail "$SITE did not answer"
-          grep -q '^HTTP/[0-9.]* 200' headers.txt || fail "$SITE answered $(head -1 headers.txt)"
-          if ! cmp -s served.html wordpress/friend-vouch/index.html; then
-            diff served.html wordpress/friend-vouch/index.html | head -40 || true
-            fail "$SITE serves something other than this upload (the diff is above). The previous build means the host's cache needs flushing (GoDaddy: Managed WordPress, Settings, Flush Cache) before this workflow runs again; anything else means the host changed the page on its way out."
+          failed=0
+          check() {
+            answer="$(curl -sS -o served -w '%{http_code} %{content_type}' "$SITE/$1")" || answer="no answer"
+            if [ "${answer%% *}" != 200 ]; then
+              echo "::error::$SITE/$1 answered $answer"; failed=1
+            elif ! cmp -s served "wordpress/$2"; then
+              diff served "wordpress/$2" | head -20 || true
+              echo "::error::$SITE/$1 serves something other than this upload (the diff is above). If it is the previous build, flush the host's cache (GoDaddy: Managed WordPress, Settings, Flush Cache) and run this workflow again."
+              failed=1
+            fi
+          }
+          check friend-vouch/ friend-vouch/index.html
+          check friend-vouch/withdraw/ friend-vouch/withdraw/index.html
+          check .well-known/assetlinks.json .well-known/assetlinks.json
+          case "$answer" in *" application/json"*) ;; *) echo "::error::assetlinks.json is not served as JSON: $answer"; failed=1 ;; esac
+          check .well-known/apple-app-site-association .well-known/apple-app-site-association
+          case "$answer" in *" application/json"*) ;; *) echo "::warning::apple-app-site-association is not served as JSON: $answer" ;; esac
+          exit "$failed"
+      # iPhones read Apple's copy, not ours. Apple fetches it on its own schedule, up to a day later.
+      - name: Check Apple's copy of the association file
+        run: |
+          url=https://app-site-association.cdn-apple.com/a/v1/thehuxley.app
+          if curl -sSf -o apple.json "$url" && [ "$(jq -S . apple.json)" = "$(jq -S . wordpress/.well-known/apple-app-site-association)" ]; then
+            echo "Apple has this upload's association file"
+          else
+            echo "::warning::Apple does not have this upload's association file yet. Check $url within a day, before shipping an app build that depends on it."
           fi
-          grep -qi "^content-security-policy: .*frame-ancestors 'none'" headers.txt \
-            || fail "$SITE sends no Content-Security-Policy header: the host did not apply friend-vouch/.htaccess"
-          grep -qi '^cache-control: no-store' headers.txt \
-            || echo "::warning::$SITE is served without Cache-Control: no-store; the host's cache may keep an old page after a deploy"
-          status="$(curl -sS -o missing.html -w '%{http_code}' "${SITE}no-such-page")"
-          [ "$status" = 404 ] && grep -q 'Page not found · HUXLEY' missing.html \
-            || fail "${SITE}no-such-page is answered by WordPress ($status), not friend-vouch/404.html: RewriteEngine Off did not apply"
-          echo "$SITE serves wordpress/friend-vouch/ from $(git rev-parse --short HEAD)"
