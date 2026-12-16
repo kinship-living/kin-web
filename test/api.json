@@ -1,0 +1,35 @@
+{
+  "get_vouch_landing": {
+    "args": { "p_token": "open-example-token-not-a-real-link" },
+    "response": {
+      "maxChoices": 5,
+      "options": [
+        { "id": "FV001", "label": "Funny", "phrase": "Dangerously funny." },
+        { "id": "FV002", "label": "Smart", "phrase": "Good company for your brain." },
+        { "id": "FV003", "label": "Thoughtful", "phrase": "Thinks of the little things." },
+        { "id": "FV004", "label": "Kind", "phrase": "Kind where it counts." },
+        { "id": "FV005", "label": "Always brings snacks", "phrase": "Comes with snacks." },
+        { "id": "FV018", "label": "Checks in on me", "phrase": "Checks in without being asked." },
+        { "id": "FV031", "label": "Will tell me if I look fat in those jeans", "phrase": "Will tell me if I look fat in those jeans." },
+        { "id": "FV032", "label": "Loyal", "phrase": "Still in my corner when it’s inconvenient." },
+        { "id": "FV033", "label": "Honest", "phrase": "Tells me the truth, even when I’d prefer fiction." }
+      ]
+    }
+  },
+  "submit_vouch": {
+    "args": {
+      "p_token": "open-example-token-not-a-real-link",
+      "p_submission": "example-submission-key-not-a-real-one-00000",
+      "p_options": ["FV005", "FV031", "FV018"],
+      "p_author_name": "Victoria",
+      "p_city": "Seattle",
+      "p_state": "WA",
+      "p_consent": true
+    },
+    "response": { "vouch": "00000000-0000-4000-8000-000000000001", "status": "submitted" }
+  },
+  "withdraw_vouch": {
+    "args": { "p_withdraw_token": "example-submission-key-not-a-real-one-00000" },
+    "response": { "status": "withdrawn" }
+  }
+}

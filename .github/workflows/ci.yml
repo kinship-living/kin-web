@@ -1,0 +1,33 @@
+# The gate for every pull request: both sites build, typecheck and pass their checks, and the form works in Chromium and
+# iPhone WebKit against a stand-in for the API. It runs for pull requests from forks too, so it has no secrets and
+# deploys nothing.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Node at the version .mise.toml pins.
+      - uses: jdx/mise-action@v5
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run e2e
+      # What a deploy of this commit would upload.
+      - name: Build both sites
+        run: npm run build && find _wordpress _pages -type f -exec sha256sum {} +
