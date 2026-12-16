@@ -91,7 +91,7 @@ test('the app build writes the association files alone, so an upload leaves Word
   assert.deepEqual(files(build('app')).sort(), ['.well-known/apple-app-site-association', '.well-known/assetlinks.json']);
 });
 
-test('thehuxley.app: the association files grant passkeys alone, in the shape Apple and Google read', () => {
+test('thehuxley.app: the association files name the apps, in the shape Apple and Google read', () => {
   let dist = build('app');
   const configuredApple = JSON.parse(readFileSync(join(dist, '.well-known', 'apple-app-site-association'), 'utf8'));
   assert.deepEqual(configuredApple.webcredentials.apps,
@@ -116,7 +116,7 @@ test('thehuxley.app: the association files grant passkeys alone, in the shape Ap
   const google = JSON.parse(readFileSync(join(dist, '.well-known', 'assetlinks.json'), 'utf8'));
   assert.equal(google[0].target.package_name, 'living.kinship.kin');
   assert.deepEqual(google[0].target.sha256_cert_fingerprints, [fingerprint]);
-  assert.deepEqual(google[0].relation, ['delegate_permission/common.get_login_creds']);
+  assert.deepEqual(google[0].relation, ['delegate_permission/common.handle_all_urls', 'delegate_permission/common.get_login_creds']);
   build('app');
 });
 
