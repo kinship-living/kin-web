@@ -1,0 +1,18 @@
+{
+  "prod": {
+    "apiUrl": "https://faajjqhxuyytbawwzqyi.supabase.co",
+    "publishableKey": "sb_publishable_ue6B9mjdWkte7zDZZm-zqg_1z5dwXdV"
+  },
+  "devel": {
+    "apiUrl": "https://kbrgqtbntvtesssztsig.supabase.co",
+    "publishableKey": "sb_publishable_hz71YgHSgqOGyho6DOP-mQ_0u7A_YJe"
+  },
+  "local": {
+    "apiUrl": "http://127.0.0.1:54521",
+    "publishableKey": "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH"
+  },
+  "stub": {
+    "apiUrl": "http://127.0.0.1:54540",
+    "publishableKey": "sb_publishable_stub"
+  }
+}

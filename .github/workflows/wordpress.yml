@@ -1,7 +1,6 @@
-# Written by kin-baas web/publish.sh; do not edit here. Uploads the folders in wordpress/ to thehuxley.app's WordPress
-# host over SFTP whenever they change: friend-vouch/, the vouch form built for kin-prod, and
-# .well-known/, the app-association files passkeys need. Then checks that
-# https://thehuxley.app serves this upload.
+# Builds what thehuxley.app serves beside WordPress and uploads it to the WordPress host over SFTP on every push to main:
+# friend-vouch/, the vouch form built for kin-prod, and .well-known/, the app-association files passkeys need. Then checks
+# that https://thehuxley.app serves this upload. Never runs for a pull request.
 #
 # Needs, in this repository's settings: the secrets WORDPRESS_SFTP_HOST (host, or host:port), WORDPRESS_SFTP_USER,
 # WORDPRESS_SFTP_PASSWORD and WORDPRESS_SFTP_KNOWN_HOSTS (`ssh-keyscan <host>`), and the variable WORDPRESS_SFTP_ROOT,
@@ -11,7 +10,7 @@ name: wordpress
 on:
   push:
     branches: [main]
-    paths: ['wordpress/**', '.github/workflows/wordpress.yml']
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 concurrency:
@@ -22,7 +21,26 @@ permissions:
   contents: read
 
 jobs:
+  # Apart from the upload, so no npm package runs where the SFTP login is.
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: npm ci
+      - run: npm test
+      - run: KIN_ENV=prod node wordpress.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wordpress
+          path: _wordpress
+          include-hidden-files: true # .well-known
+          if-no-files-found: error
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -38,7 +56,10 @@ jobs:
           for name in SFTP_HOST SFTP_USER LFTP_PASSWORD SFTP_KNOWN_HOSTS SFTP_ROOT; do
             [ -n "${!name}" ] || { echo "::error::$name is not set (see the top of .github/workflows/wordpress.yml)"; exit 1; }
           done
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: wordpress
+          path: wordpress
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
       # Into these two folders only, and nothing deleted: a page the CDN still holds keeps finding the files it names,
