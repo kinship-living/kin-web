@@ -103,7 +103,12 @@ test('thehuxley.app: the association files name the apps, in the shape Apple and
   // signing certificate").
   assert.deepEqual(configuredGoogle.target.sha256_cert_fingerprints.map((certificate: string) =>
     `android:apk-key-hash:${Buffer.from(certificate.replaceAll(':', ''), 'hex').toString('base64url')}`),
-  ['android:apk-key-hash:K51WJWdTkSl3Or6LLeOxwlrtJfBmwnwWjy8hYm3-0nc'],
+  [
+    'android:apk-key-hash:K51WJWdTkSl3Or6LLeOxwlrtJfBmwnwWjy8hYm3-0nc', // EAS
+    'android:apk-key-hash:j8_Hegdw7aPZlPPL-afPSburKVtKLiUmmv7APJeUwwA', // Play, classical
+    'android:apk-key-hash:dC8VroUUZEhZEyzk52xRB5QlxBWa5YXnipAnR5MFYwM', // Play, post-quantum
+    'android:apk-key-hash:JhPsxIiVX_iGwThuKRYN4RG5REMOtBvQfWerulB6SUQ', // Play, previous
+  ],
   'kin-baas must list these as passkey origins before this deploys');
 
   const config = join(mkdtempSync(join(tmpdir(), 'kin-app-')), 'well-known.json');
