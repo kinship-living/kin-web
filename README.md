@@ -98,8 +98,8 @@ curl -sSi https://app-site-association.cdn-apple.com/a/v1/thehuxley.app
 ### Adding an Android signing certificate
 
 kin-baas accepts a passkey from an Android app only from the origins its production settings list
-(`passkey_android_origins`), one for each certificate in `app/well-known.json`. Google Play's signing certificates join
-both once Play signs the app.
+(`passkey_android_origins`), one for each certificate in `app/well-known.json`: the one EAS signs builds with and the
+three Google Play signs installs with (Play Console, App signing).
 
 1. Add the certificate's origin in kin-baas and apply it there.
 2. Add the fingerprint to `app/well-known.json` here, and the origin to the list in `test/built.test.ts`. The test fails

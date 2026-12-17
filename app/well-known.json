@@ -2,5 +2,10 @@
   "_note": "The iOS ids match kin-mobile's app config. Each Android fingerprint is a signing certificate, and kin-baas must accept its passkey origin before it is listed here (README, \"Adding an Android signing certificate\"). Never publish placeholder certificates.",
   "iosAppIds": ["S46LG28R42.app.thehuxley", "S46LG28R42.living.kinship.kin", "S46LG28R42.living.kinship.kin.dev"],
   "androidPackage": "app.thehuxley",
-  "androidCertFingerprints": ["2B:9D:56:25:67:53:91:29:77:3A:BE:8B:2D:E3:B1:C2:5A:ED:25:F0:66:C2:7C:16:8F:2F:21:62:6D:FE:D2:77"]
+  "androidCertFingerprints": [
+    "2B:9D:56:25:67:53:91:29:77:3A:BE:8B:2D:E3:B1:C2:5A:ED:25:F0:66:C2:7C:16:8F:2F:21:62:6D:FE:D2:77",
+    "8F:CF:C7:7A:07:70:ED:A3:D9:94:F3:CB:F9:A7:CF:49:BB:AB:29:5B:4A:2E:25:26:9A:FE:C0:3C:97:94:C3:00",
+    "74:2F:15:AE:85:14:64:48:59:13:2C:E4:E7:6C:51:07:94:25:C4:15:9A:E5:85:E7:8A:90:27:47:93:05:63:03",
+    "26:13:EC:C4:88:95:5F:F8:86:C1:38:6E:29:16:0D:E1:11:B9:44:43:0E:B4:1B:D0:7D:67:AB:BA:50:7A:49:44"
+  ]
 }
