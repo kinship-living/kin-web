@@ -26,6 +26,8 @@
   "KIN_NUDGE_LIMIT": "You've used this month's Nudges.",
   "KIN_ALREADY_CONNECTED": "You're already connected.",
   "KIN_ALREADY_NUDGED": "You've already nudged them.",
+  "KIN_NUDGE_COOLDOWN": "You can nudge them again 60 days after your last nudge.",
+  "KIN_NUDGE_UNANSWERED_LIMIT": "You've nudged them as often as you can. The next move is theirs.",
   "KIN_PROMPTS_LOCKED": "Prompts open after your first Mutual Nudge.",
   "KIN_REVEAL_NEEDS_THREE_TRUTHS": "Choose three truths to share.",
   "KIN_BAD_DECISION": "Something went wrong. Please try again.",
